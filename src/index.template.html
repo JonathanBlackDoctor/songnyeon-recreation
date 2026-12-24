@@ -260,6 +260,14 @@ kbd{font:600 12px/1.6 var(--sans);color:var(--ink);border:1px solid var(--line);
 #ask::backdrop{background:rgba(28,57,40,.3)}
 #ask .row2{justify-content:flex-end;margin-top:18px}
 #askYes{background:var(--red);color:#fff}
+/* ── 사이드 여백 그림(A안): 순서와 퀴즈 유형마다 바뀐다. 크기는 drawSide가 --sz로 정한다 ── */
+#side{position:fixed;inset:0;pointer-events:none;z-index:1}
+#oSprig{display:none}
+body.cover.sideon #oBottom{display:none}
+.sp{position:absolute;display:block;bottom:calc(var(--b)*var(--u));width:calc(var(--sz)*var(--u));height:calc(var(--sz)*var(--h,1)*var(--u));object-fit:contain;object-position:50% 100%;animation:sin .5s}
+.sp.l{left:calc(14*var(--u))}
+.sp.r{right:calc(14*var(--u))}
+@keyframes sin{from{opacity:0;transform:translateY(calc(14*var(--u)))}}
 /*REFCSS*/
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -271,6 +279,7 @@ kbd{font:600 12px/1.6 var(--sans);color:var(--ink);border:1px solid var(--line);
 <img class="orn cv cv-bottom" id="oBottom" alt="" draggable="false" src="data:image/png;base64,{{b64:assets/cover-bottom.png}}">
 <div class="brand">대경누가회 송년의 밤</div>
 
+<div id="side"></div>
 <main id="stage"></main>
 
 <section id="lottery" hidden><div id="lotStage"></div></section>
@@ -347,7 +356,9 @@ const COVER_TITLE='data:image/png;base64,{{b64:assets/cover-title.png}}';
 const BOW_TOP='data:image/png;base64,{{b64:assets/bow.png}}';
 /* 시안 속 그림. assets에 파일이 있을 때만 화면에 나온다 */
 const ART={
-  cups:'{{b64?:assets/art-cups.png}}', balloons:'{{b64?:assets/art-balloons.png}}', giftbox:'{{b64?:assets/art-giftbox.png}}',
+  hat:'{{b64?:assets/art-hat.png}}', cups:'{{b64?:assets/art-cups.png}}', book:'{{b64?:assets/art-book.png}}', balloons:'{{b64?:assets/art-balloons.png}}', giftbox:'{{b64?:assets/art-giftbox.png}}', angkor:'{{b64?:assets/art-angkor.png}}',
+  rope:'{{b64?:assets/art-rope.png}}', quiz:'{{b64?:assets/art-quiz.png}}', medal:'{{b64?:assets/art-medal.png}}', trophy:'{{b64?:assets/art-trophy.png}}', stocking:'{{b64?:assets/art-stocking.png}}', candle:'{{b64?:assets/art-candle.png}}',
+  emoji:'{{b64?:assets/art-emoji.png}}', cho:'{{b64?:assets/art-cho.png}}', bell:'{{b64?:assets/art-bell.png}}', trans:'{{b64?:assets/art-trans.png}}',
   envGreen:'{{b64?:assets/art-env-green.png}}', envRed:'{{b64?:assets/art-env-red.png}}',
   backscratcher:'{{b64?:assets/art-backscratcher.png}}', bungeoppang:'{{b64?:assets/art-bungeoppang.png}}',
 };
@@ -382,7 +393,7 @@ const QUIZ = [
     ['ㄱㅂㄹㅇ\n마리아에게 예수님의 탄생을 알린 천사', '가브리엘'],
   ]],
   ['성경에 이런 말이?', '보기에서 정답을 골라 번호를 써요', [
-    ['“구유에 뉘었으니 이는 □에 있을 곳이 없음이러라”\n'+OPT('집','여관','성','마을'), '② 여관'],
+    ['“구유에 뉘었으니 이는 □\u2060에 있을 곳이 없음이러라”\n'+OPT('집','여관','성','마을'), '② 여관'],
     ['성경은 동방박사가 몇 명이라고 말할까요?\n'+OPT('2명','3명','12명','나오지 않는다'), '④ 나오지 않는다'],
     ['동방박사들이 아기 예수께 경배한 장소는?\n'+OPT('마구간','여관','집','성전'), '③ 집'],
     ['예수님의 탄생 이야기가 나오는 복음서는 몇 권일까요?\n'+OPT('1권','2권','3권','4권'), '② 2권 (마태, 누가)'],
@@ -422,7 +433,7 @@ const G1='트리 쌓기', G2='조별 퀴즈', G3='선물 배송 대작전';
 const PROGRAM = [
   {grp:'여는 순서', t:'opening', name:'표지'},
   {t:'round', name:'조별 산타 입장', tag:'오프닝', title:'조별 산타 입장', sub:'박수로 맞아 주세요'},
-  {t:'rules', name:'조 이름과 구호 · 규칙', tag:'READY', title:'조 이름과 구호', lines:['조 이름을 하나 정해요', '함께 외칠 구호를 만들어요', '조장을 한 명 뽑아요']},
+  {t:'rules', name:'조 이름과 구호 · 규칙', tag:'READY', title:'조 이름과 구호', art:'hat', lines:['조 이름을 하나 정해요', '함께 외칠 구호를 만들어요', '조장을 한 명 뽑아요']},
   {t:'timer', name:'조 이름과 구호 · 3분', tag:'READY', game:'조 이름과 구호', sec:180},
   {t:'round', name:'조 소개', tag:'조 소개', title:'구호 발표', sub:'1조부터 차례로'},
 
@@ -432,14 +443,14 @@ const PROGRAM = [
   {t:'round', name:'3라운드 · 최고 높이', tag:'3라운드', game:G1, title:'최고 높이', sub:'3분 동안 가장 높이'},
   {t:'timer', name:'3라운드 · 3분 타이머', tag:'GAME 01', game:G1, sec:180},
 
-  {grp:'2 조별 퀴즈', t:'rules', name:'조별 퀴즈 · 규칙', tag:'GAME 02', title:G2, lines:['조별로 함께 상의해요', 'A4에 답을 크게 써요', '하나 둘 셋에 함께 들어요']},
+  {grp:'2 조별 퀴즈', t:'rules', name:'조별 퀴즈 · 규칙', tag:'GAME 02', title:G2, art:'book', lines:['조별로 함께 상의해요', 'A4에 답을 크게 써요', '하나 둘 셋에 함께 들어요']},
   ...QUIZ.flatMap(([type,desc,qs],k)=>[
     {t:'round', name:type, tag:'퀴즈 '+(k+1), game:G2, title:type, sub:desc},
     ...qs.map(([q,a,hint,art],i)=>({...quizScene(type,q,a,hint,art,i), snd:QSND[type]?QSND[type](i):''}))
   ]),
 
   {grp:'3 선물 배송', t:'intro', name:'선물 배송 대작전', tag:'GAME 03', title:'크리스마스\n선물 배송 대작전', sub:'앞줄 vs 뒷줄', art:'balloons'},
-  {t:'rules', name:'선물 배송 · 규칙', tag:'GAME 03', title:G3, lines:['앉은 채로 풍선을 쳐서 넘겨요', '풍선을 손으로 잡지 않아요', '끝의 산타까지 먼저 보내면 승리']},
+  {t:'rules', name:'선물 배송 · 규칙', tag:'GAME 03', title:G3, art:'giftbox', lines:['앉은 채로 풍선을 쳐서 넘겨요', '풍선을 손으로 잡지 않아요', '끝의 산타까지 먼저 보내면 승리']},
   {t:'round', name:'1라운드 · 반품 배송', tag:'1라운드', game:G3, title:'반품 배송', sub:'풍선 1개 왕복'},
   {t:'round', name:'2라운드 · 크리스마스 대란', tag:'2라운드', game:G3, title:'크리스마스 대란', sub:'양 끝에서 1개씩'},
   {t:'round', name:'3라운드 · 주문 폭주', tag:'3라운드', game:G3, title:'주문 폭주', sub:'풍선 5개 먼저 보내기'},
@@ -580,7 +591,7 @@ function drawStage(){
       <div class="act"><button class="go" onclick="revealRank()">${S.rank>=n?'다시 가리기':S.rank===n-1?'1위 공개':'다음 순위 공개'} (Enter)</button></div>`;
   }
   document.body.classList.toggle('cover',!lotOn()&&['opening','ending','gift'].includes(sc.t));
-  st.className=sc.t;st.innerHTML=h;shownT='';fit(st);
+  st.className=sc.t;st.innerHTML=h;shownT='';fit(st);placeArt(st);drawSide();
   if(shownA){const n=st.querySelector('.a-name span'),l=st.querySelector('.a-line');   // 밑줄은 정답 글자 크기와 너비를 따라간다
     if(n&&l){l.style.width=n.getBoundingClientRect().width*.76+'px';l.style.top=324*U()+parseFloat(getComputedStyle(n).fontSize)*.59+'px'}}
   if(!lotOn())$('pos').textContent=(S.scene+1)+' / '+SCENES.length;
@@ -588,6 +599,26 @@ function drawStage(){
   drawT();
   document.querySelectorAll('#menuList button').forEach(b=>b.classList.toggle('on',+b.dataset.i===S.scene));
 }
+/* ───── 사이드 여백 그림 ─────
+   순서마다 [왼쪽, 오른쪽] 그림 이름(ART). 왼쪽이 비면 솔가지를 둔다. 퀴즈는 유형마다 오른쪽이 바뀐다.
+   가운데에 그림(art)이 있는 장면은 오른쪽을 비워 같은 그림이 두 번 나오지 않게 한다. */
+const SIDE={open:['','hat'],tree:['rope','cups'],quiz:['quiz','book'],gift:['','balloons'],rank:['medal','trophy'],lot:['stocking','giftbox'],end:['','candle']};
+const SIDEQ={'캄보디아 퀴즈':'angkor','이모지 퀴즈':'emoji','초성 퀴즈':'cho','성경에 이런 말이?':'book','찬송 듣고 맞추기':'bell','번역투 찬송':'trans'};
+const sideStep=(i,s)=>{if(lotOn()||s.t==='gift')return 'lot';if(s.t==='rank')return 'rank';if(s.t==='ending')return 'end';
+  let k=-1;for(let j=0;j<=i;j++)if(SCENES[j].grp)k++;return ['open','tree','quiz','gift'][Math.min(k,3)]};
+let sideKey='';
+function drawSide(){const s=SCENES[S.scene],lot=lotOn(),on=lot||s.t!=='opening',step=sideStep(S.scene,s),cover=!lot&&(s.t==='gift'||s.t==='ending');
+  let [l,r]=SIDE[step];if(step==='quiz')r=SIDEQ[s.t==='quiz'?s.game:s.title]||r;if(!lot&&s.art&&ART[s.art]&&s.t!=='quiz')r='';
+  /* 글자와 겹치지 않는 크기(시안 px): 설명이 긴 라운드와 추첨판은 작게 */
+  const long=s.t==='round'&&(s.sub||'').length>14,sz=cover?(s.t==='ending'?230:300):lot?150:long?((s.sub||'').length>20?104:130):s.t==='quiz'&&s.opts&&s.opts.join('').length>19?120:s.t==='quiz'||s.t==='rank'?176:s.t==='rules'||s.t==='intro'?210:236,b=cover?30:lot?138:152;
+  document.body.classList.toggle('sideon',on);
+  const key=on?[l,r,sz,b].join():'';if(key===sideKey)return;sideKey=key;
+  const im=(src,c,z,h)=>`<img class="sp ${c}" alt="" draggable="false" style="--sz:${z};--b:${b};--h:${h}" src="${src}">`,png=k=>'data:image/png;base64,'+ART[k];
+  $('side').innerHTML=!on?'':(l&&ART[l]?im(png(l),'l',sz,1):im($('oSprig').src,'l',Math.min(sz,190),.8))+(r&&ART[r]?im(png(r),'r',sz,r==='balloons'?1.3:r==='cups'?1.15:1):'')}
+/* 규칙·소개 장면의 가운데 그림은 글이 끝난 자리부터 오른쪽 끝까지만 쓴다 */
+function placeArt(st){const a=st.querySelector('.art.side');if(!a)return;const u=U(),x0=st.getBoundingClientRect().left,g=document.createRange();let R=0;
+  st.querySelectorAll('.lcol>*').forEach(e=>{g.selectNodeContents(e);for(const r of g.getClientRects())R=Math.max(R,r.right)});
+  const l=Math.max(1010,(R-x0)/u+34);a.style.cssText=`left:calc(${l}*var(--u));width:calc(${1610-l}*var(--u));top:calc(200*var(--u));height:calc(560*var(--u))`}
 function go(i){closePop();closeSide();i=Math.max(0,Math.min(SCENES.length-1,i));if(i===S.scene){openLot(false);return}
   S.scene=i;shownA=false;qa.pause();setTimer(SCENES[i].sec);save();openLot(false)}
 function toggleAnswer(){shownA=!shownA;drawStage()}
@@ -664,7 +695,7 @@ function drawLot(){
     h=`<h1 class="ctr lt n"><em>${name}</em><span>선물 뽑기</span></h1>${spark(144,170)}${spark(1547,746)}
        <div class="nboard" style="--rh:calc(${rh}*var(--u))">${cs.map((c,i)=>`<button class="lot-n ${c.open?'open':''} ${i===last?'last':''} ${i>=(rows-1)*7?'lastrow':''}" data-i="${i}" aria-label="${i+1}번">${i+1}${i===last?RING:''}</button>`).join('')}</div>`;
   }
-  st.innerHTML=h;fit(st);
+  st.innerHTML=h;fit(st);drawSide();
   const tn=teamName(S.pick);
   $('prompt').innerHTML=(tn?`<b>${esc(tn)}</b>`:'')+`<span>원하는 번호를 불러 주세요</span>`;
   $('pos').textContent=lotInfo();
