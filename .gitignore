@@ -1,0 +1,11 @@
+*
+!.gitignore
+!index.html
+!src/
+!src/**
+!tools/
+!tools/**
+!assets/
+!assets/**
+!음원/
+!음원/**
