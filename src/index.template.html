@@ -226,6 +226,7 @@ body.controls .bc:hover .bc-front{border-color:var(--red)}
 /* ── 2026-12-25 시안(번호판, 큰 시작 번호, 줄에 매단 번호표)에 맞춘 추첨 화면. 아래 규칙이 위의 옛 모양을 덮는다 ── */
 body.lottery .brand,body.lottery #oSprig{display:none}
 #batch .brand,#reveal .brand{display:block}
+.brand.gospel{color:var(--red);line-height:1.3}
 body.lt-plain footer{height:calc(132*var(--u));border-top-color:transparent}
 body.lottery #prompt{top:calc(53*var(--u));font:700 calc(44*var(--u))/1 var(--serif);gap:calc(26*var(--u));letter-spacing:.02em}
 body.lottery #prompt::before,body.lottery #prompt::after{content:"";flex:1;height:calc(2.4*var(--u));background:var(--ink);opacity:.75}
@@ -550,6 +551,8 @@ function quizScene(type,q,a,hint,art,i){const mode=QMODE[type]||'text';let lines
   if(lines.length>1&&lines[lines.length-1].startsWith('①'))opts=lines.pop().split('\u2003');
   if(mode==='cho'&&lines.length>1&&!hint){hint=lines.slice(1).join(' ');lines=lines.slice(0,1)}
   return {t:'quiz', name:type+' '+(i+1), tag:'Q. '+String(i+1).padStart(2,'0'), game:type, mode, q:lines.join('\n'), opts, a, hint, art}}
+/* 추첨 표지와 모든 추첨 화면에 늘 띄우는 문구(2026-12-25 사용자 지시). 선물 공개 화면에서는 배열 한 칸이 한 줄이다 */
+const GOSPEL2=['성탄의 가장 큰 선물은','예수님입니다'], GOSPEL=GOSPEL2.join(' ');
 const G1='트리 쌓기', G2='조별 퀴즈', G3='선물 배송 대작전';
 const PROGRAM = [
   {grp:'여는 순서', t:'opening', name:'표지'},
@@ -577,7 +580,7 @@ const PROGRAM = [
   {t:'round', name:'3라운드 · 주문 폭주', tag:'3라운드', game:G3, title:'주문 폭주', sub:'풍선 5개 먼저 보내기'},
 
   {grp:'마무리', t:'rank', name:'순위 발표', tag:'RESULT', game:'순위 발표'},
-  {t:'gift', name:'선물 추첨', title:'선물 추첨', sub:'조별로 시작 번호를 불러 주세요'},
+  {t:'gift', name:'선물 추첨', title:'선물 추첨', sub:GOSPEL},
   {t:'ending', name:'마무리', lab:'2026 대경누가회', title:'메리 크리스마스', sub:'함께해 주셔서 감사합니다'},
 ];
 const SCENES=PROGRAM;
@@ -840,7 +843,7 @@ function selText(){const sl=[...pickSel],a=sl[0]+1,z=sl[sl.length-1]+1,n=sl.leng
 function drawLot(){
   const cs=cards(),n=cs.length,bonus=isBonus(),rows=Math.ceil(n/10),st=$('lotStage'),sl=[...pickSel];
   document.body.classList.remove('lt-normal','lt-silver','lt-gold');document.body.classList.add('lt-plain');
-  st.innerHTML=`<div class="p-lab">대경누가회 송년의 밤</div><h1 class="p-title">${bonus?'보너스':'모두의'}<br>선물 뽑기</h1>${art('giftbox','p-art')}
+  st.innerHTML=`<div class="p-lab">${GOSPEL}</div><h1 class="p-title">${bonus?'보너스':'모두의'}<br>선물 뽑기</h1>${art('giftbox','p-art')}
      <div class="pboard" style="--top:calc(${153+(8-rows)*38.8}*var(--u))">${cs.map((c,i)=>`<button class="lot-p ${c.open?'open':''} ${pickSel.has(i)?'sel':''}" data-i="${i}" aria-label="${i+1}번">${i+1}</button>`).join('')}</div>`+
      (bonus?'':`<div class="stepper"><button data-s="-1" aria-label="한 칸 줄이기">−</button><b>${size()}칸</b><button data-s="1" aria-label="한 칸 늘리기">+</button></div>`)+
      (sl.length?`<div class="act lotgo"><button class="go" onclick="boardGo()">고른 ${sl.length}칸 열기 (Enter)</button><button onclick="pickSel.clear();drawLot()">고르기 취소 (Esc)</button></div>`:'');
@@ -871,7 +874,7 @@ function flowKey(k){
 /* 큰 시작 번호(본판) */
 function showStart(){const sl=[...pickSel],el=$('batch');if(!sl.length)return;
   el.className='start';flow='start';
-  el.innerHTML=ORN()+`<div class="brand">대경누가회 송년의 밤</div>
+  el.innerHTML=ORN()+`<div class="brand gospel">${GOSPEL2.join('<br>')}</div>
     <div class="rvstage">${art('giftbox','s-art')}${spark(693,187)}${spark(268,270)}${spark(187,356)}
       <div class="ctr s-r s-lab">${lotName()}</div>
       <div class="ctr s-r s-num"><span>${sl[0]+1}</span><i>번</i></div>
@@ -883,7 +886,7 @@ function showHang(){const sl=[...pickSel],n=sl.length,el=$('batch');if(!n)return
   const p=Math.min(231,1520/n),w=p*.77,Y=x=>256+512*(x/1672)*(1-x/1672),A=x=>Math.atan(512*(1-2*x/1672)/1672)*180/Math.PI*.55;
   el.className='hang';flow='hang';
   el.innerHTML=`<div class="rvstage"><img class="h-sprig" alt="" src="${$('oSprig').src}">${spark(318,92)}${spark(370,150)}
-      <div class="ctr h-lab">대경누가회 송년의 밤</div><h1 class="ctr h-title">${lotName()}</h1>
+      <div class="ctr h-lab">${GOSPEL}</div><h1 class="ctr h-title">${lotName()}</h1>
       <svg class="h-str" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-hidden="true"><path d="M-200 187.4 Q836 580.6 1872 187.4" fill="none" stroke="#b9403f" stroke-width="5" stroke-linecap="round"/></svg>
       ${sl.map((i,k)=>{const x=836+(k-(n-1)/2)*p;return `<div class="hx" style="left:calc(${x}*var(--u));top:calc(${Y(x)}*var(--u));--r:${A(x).toFixed(2)}deg;--k:${k};--w:${w}"><div class="hs"><span class="hl"></span><div class="ht">${i+1}</div></div></div>`}).join('')}
       <div class="ctr h-ask"><span>${isBonus()?'':selText()+', '}선물을 열어 볼까요?</span></div></div>`;
@@ -916,8 +919,8 @@ function showBatch(l,b,anim){const all=S.lots[l].map((c,i)=>({c,i})).filter(x=>x
       return `<button class="bc ${hot(g)?'hot':''} ${g.blank?'blank':''} ${g.photo||g.amt||g.blank?'':'plain'}" style="--k:${k}" data-i="${i}" aria-label="${no}번"><span class="bc-in"><span class="bc-back"><b>${no}</b></span><span class="bc-front"><span class="bc-no">${no}</span>${body}</span></span></button>`};
   const cardsHtml=all.map(card),rowsHtml=[];for(let r=0;r<rows;r++)rowsHtml.push(`<div class="b-row">${cardsHtml.slice(r*cols,(r+1)*cols).join('')}</div>`);
   el.className='open'+(anim?'':' now');flow='open';
-  el.innerHTML=ORN()+`<div class="brand">대경누가회 송년의 밤</div>
-    <div class="rvstage"><h1 class="ctr b-title"><span>${bonus?'보너스 선물':'선물 공개'}</span></h1>${spark(250,100)}${spark(1422,100)}
+  el.innerHTML=ORN()+`<div class="brand gospel">${GOSPEL2.join('<br>')}</div>
+    <div class="rvstage"><h1 class="ctr b-title"><span>${bonus?'보너스 선물':'선물 공개'}</span></h1>${spark(500,100)}${spark(1422,100)}
     <div class="b-grid" style="--cw:${cw};--ch:${ch};--gap:${gap}">${rowsHtml.join('')}</div></div>`;
   el.dataset.l=l;el.hidden=false;
   clearTimeout(batT);if(anim&&big)batT=setTimeout(confetti,700+n*260+500)}
@@ -929,7 +932,7 @@ function showReveal(l,i){const r=$('reveal'),c=S.lots[l][i],g=gift(c.g),money=!!
   const lab=(l===BONUS?'보너스 · ':'')+(i+1)+'번';
   r.innerHTML=(money?`<img class="orn rbow" alt="" src="${BOW_TOP}"><img class="orn cv-bottom" alt="" src="${$('oBottom').src}">`
       :`<img class="orn ribbon" alt="" src="${$('oRibbon').src}"><img class="orn sprig" alt="" src="${$('oSprig').src}">`)+
-    `<div class="brand">대경누가회 송년의 밤</div>
+    `<div class="brand gospel">${GOSPEL2.join('<br>')}</div>
      <div class="rvstage ${money?'money':''} ${g.photo?'photo':''} ${a?'':'noart'}">${a}<div class="ctr v-lab">${lab}</div>
        <div class="ctr v-name" data-w="${money?1240:1180}"><span>${esc(g.n)}</span>${money?`<b>${esc(g.amt)}</b>`:''}</div><div class="ctr v-cap" data-w="1400"><span>${esc(g.cap)}</span></div>${g.plus?`<div class="ctr v-plus"><span>+ ${esc(g.plus)}</span></div>`:''}
        ${!a||g.photo?(money?spark(325,300)+spark(1372,330)+spark(286,610)+spark(1437,680):spark(430,250)+spark(1250,190)+spark(1290,340)):money?spark(430,300)+spark(1245,380)+spark(455,470)+spark(1215,540):spark(594,300)+spark(1173,195)+spark(1067,330)}</div>`;
