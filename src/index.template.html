@@ -193,6 +193,11 @@ body.lt-normal .sprig{transform:translate(calc(-2*var(--u)),calc(88*var(--u))) s
 .v-name{top:calc(636*var(--u));font:900 calc(197*var(--u))/1 var(--serif);letter-spacing:.04em;gap:.2em}
 .v-name b{color:var(--red)}
 .v-cap{top:calc(806*var(--u));font:700 calc(58*var(--u))/1 var(--serif);color:var(--red);letter-spacing:.05em}
+.v-photo{left:0;right:0;top:calc(136*var(--u));height:calc(476*var(--u));display:flex;justify-content:center;align-items:center}
+.v-photo img{height:calc(464*var(--u));max-width:calc(900*var(--u));object-fit:contain;box-sizing:border-box;border:calc(10*var(--u)) solid #fff;border-radius:calc(6*var(--u));box-shadow:0 calc(5*var(--u)) calc(22*var(--u)) rgba(60,40,20,.28);transform:rotate(-1.2deg)}
+.rvstage.photo .v-lab{top:calc(86*var(--u));font-size:calc(52*var(--u))}
+.rvstage.photo .v-name{top:calc(706*var(--u));font-size:calc(150*var(--u))}
+.rvstage.photo .v-cap{top:calc(838*var(--u));font-size:calc(54*var(--u))}
 .rvstage.noart .v-lab{top:calc(262*var(--u))}
 .rvstage.noart .v-name{top:calc(450*var(--u))}
 .rvstage.noart .v-cap{top:calc(650*var(--u))}
@@ -468,15 +473,38 @@ const SCENES=PROGRAM;
 /* 등급별 선물. [이름, 등수, 선물 목록] 추첨은 일반부터 골드 순으로 한다.
    수량을 바꾸면 저장된 추첨판은 버리고 새로 섞는다 */
 const LOTS = [
-  ['일반','6~8등',[['상품권 2만 원',1],['상품권 1만 원',1],['상품권 5천 원',8],['보조배터리',2],['다이소 선물',8],['키캡 또는 USB',8]]],
-  ['실버','3~5등',[['상품권 2만 원',1],['상품권 1만 원',3],['상품권 5천 원',9],['보조배터리',2],['다이소 선물',7],['키캡 또는 USB',5]]],
-  ['골드','1~2등',[['상품권 3만 원',1],['상품권 2만 원',1],['상품권 1만 원',4],['상품권 5천 원',5],['보조배터리',2],['다이소 선물',5]]],
+  ['일반','6~8등',[['상품권 2만 원',1],['상품권 1만 원',1],['상품권 5천 원',8],['보조배터리',2],['믹서트럭',1],['매운고추참치',1],['볶음김치',1],['쿠크다스',1],['때타월',1],['장갑 때타월',1],['젤펜 3개',1],['수정테이프',1],['키캡 또는 USB',8]]],
+  ['실버','3~5등',[['상품권 2만 원',1],['상품권 1만 원',3],['상품권 5천 원',9],['보조배터리',2],['양궁놀이',1],['큐브',1],['운석발굴 키트',1],['발가락 양말',2],['밥도둑 양념 깻잎',1],['어묵 티백',1],['맛소금',1],['키캡 또는 USB',4]]],
+  ['골드','1~2등',[['상품권 3만 원',1],['상품권 2만 원',1],['상품권 1만 원',4],['상품권 5천 원',5],['보조배터리',2],['포르쉐 911',1],['별나라 펫키우기',1],['수박 슬랑이',1],['매직 요술봉',1],['브레프 변기세정제',1]]],
 ];
 /* 판 모양은 LOTS의 순서를 따른다: 줄 그은 번호판, 둥근 번호, 리본 카드 */
 const LOTSTYLE=['normal','silver','gold'];
 /* 공개 화면에 붙는 한마디와 그림. 이름이 '상품권 3만 원'이면 '상품권 30,000원'으로 보여 준다 */
-const CAPS={'보조배터리':'든든하게 충전하세요','다이소 선물':'무엇이 나올까요','키캡 또는 USB':'책상 위 작은 선물','효자손':'올해도 등 긁어 줄게요'};
+const CAPS={'보조배터리':'든든하게 충전하세요','키캡 또는 USB':'책상 위 작은 선물','효자손':'올해도 등 긁어 줄게요'};
 const GART={'효자손':'backscratcher'};
+/* 사진이 있는 선물. 이름:[한마디, 사진]. 이름은 LOTS와 똑같이 적는다. 사진은 assets/gift-*.jpg */
+const PHOTO={
+  '때타월':['묵은 때는 올해 안에','{{b64:assets/gift-01.jpg}}'],
+  '장갑 때타월':['손가락까지 야무지게','{{b64:assets/gift-02.jpg}}'],
+  '발가락 양말':['발가락마다 방 하나씩','{{b64:assets/gift-03.jpg}}'],
+  '쿠크다스':['부서지기 전에 드세요','{{b64:assets/gift-04.jpg}}'],
+  '브레프 변기세정제':['새해엔 화장실부터 상쾌하게','{{b64:assets/gift-05.jpg}}'],
+  '젤펜 3개':['새해 다짐은 손글씨로','{{b64:assets/gift-06.jpg}}'],
+  '밥도둑 양념 깻잎':['밥만 있으면 됩니다','{{b64:assets/gift-07.jpg}}'],
+  '어묵 티백':['차 대신 어묵 국물','{{b64:assets/gift-08.jpg}}'],
+  '수정테이프':['올해의 실수를 지워 드려요','{{b64:assets/gift-09.jpg}}'],
+  '볶음김치':['라면 옆자리 예약','{{b64:assets/gift-10.jpg}}'],
+  '매운고추참치':['오늘 밤 야식 당첨','{{b64:assets/gift-11.jpg}}'],
+  '맛소금':['세상의 소금이 되세요','{{b64:assets/gift-12.jpg}}'],
+  '양궁놀이':['내년 목표도 명중','{{b64:assets/gift-13.jpg}}'],
+  '매직 요술봉':['소원을 말해 보세요','{{b64:assets/gift-14.jpg}}'],
+  '큐브':['다 맞추면 내년입니다','{{b64:assets/gift-15.jpg}}'],
+  '믹서트럭':['현장 소장님 축하합니다','{{b64:assets/gift-16.jpg}}'],
+  '포르쉐 911':['드디어 내 차 마련','{{b64:assets/gift-17.jpg}}'],
+  '운석발굴 키트':['오늘부터 우주 탐험가','{{b64:assets/gift-18.jpg}}'],
+  '별나라 펫키우기':['새 식구가 생겼어요','{{b64:assets/gift-19.jpg}}'],
+  '수박 슬랑이':['한겨울에 만난 수박','{{b64:assets/gift-20.jpg}}'],
+};
 
 /* ───── 저장 상태 ───── */
 const KEY='recre-2026-a-v2', OLDKEY='recre-2026-draft-v1';
@@ -674,7 +702,7 @@ $('bScore').onclick=e=>{popI===8?closePop():openBulk();e.stopPropagation()};
 /* ───── 선물 추첨 ─────
    판 모양은 시안을 따른다. 일반은 줄 그은 번호판, 실버는 리본 달린 둥근 장식, 골드는 리본 카드. */
 /* '상품권 3만 원' → 이름 '상품권', 금액 '30,000원' */
-function gift(g){const m=/^상품권\s*(.+)$/.exec(g);if(!m)return{n:g,amt:'',cap:CAPS[g]||'',art:GART[g]||''};
+function gift(g){const m=/^상품권\s*(.+)$/.exec(g);if(!m)return{n:g,amt:'',cap:PHOTO[g]?PHOTO[g][0]:CAPS[g]||'',art:GART[g]||'',photo:PHOTO[g]&&PHOTO[g][1]};
   const man=/(\d+)\s*만/.exec(m[1]),chon=/(\d+)\s*천/.exec(m[1]),won=(man?man[1]*10000:0)+(chon?chon[1]*1000:0);
   return{n:'상품권',amt:won?won.toLocaleString('en-US')+'원':m[1],cap:'축하합니다!',art:S.lot===2?'envGreen':'envRed'}}
 const teamName=i=>S.teams[i]?S.teams[i].name:'';
@@ -721,14 +749,14 @@ $('lotStage').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;cons
 $('lotStage').oncontextmenu=e=>{const b=e.target.closest('[data-i]');if(!b)return;e.preventDefault();const i=+b.dataset.i,c=cards()[i];
   if(c.open)ask((i+1)+'번을 다시 덮을까요?',()=>{c.open=false;delete c.team;if(S.last&&S.last.l===S.lot&&S.last.i===i)S.last=null;save();drawLot()})};
 /* 결과는 크게 보여 준 뒤 2초면 저절로 닫힌다. 한 사람에 5초를 맞추기 위한 값 */
-function showReveal(i){const r=$('reveal'),c=cards()[i],g=gift(c.g),money=!!g.amt,a=art(g.art,'v-art');
+function showReveal(i){const r=$('reveal'),c=cards()[i],g=gift(c.g),money=!!g.amt,a=g.photo?`<div class="v-photo"><img alt="" draggable="false" src="data:image/jpeg;base64,${g.photo}"></div>`:art(g.art,'v-art');
   const lab=[LOTS[S.lot][0],teamName(c.team),(i+1)+'번'].filter(Boolean).map(esc).join(' · ');
   r.innerHTML=(money?`<img class="orn rbow" alt="" src="${BOW_TOP}"><img class="orn cv-bottom" alt="" src="${$('oBottom').src}">`
       :`<img class="orn ribbon" alt="" src="${$('oRibbon').src}"><img class="orn sprig" alt="" src="${$('oSprig').src}">`)+
     `<div class="brand">대경누가회 송년의 밤</div>
-     <div class="rvstage ${money?'money':''} ${a?'':'noart'}">${a}<div class="ctr v-lab">${lab}</div>
+     <div class="rvstage ${money?'money':''} ${g.photo?'photo':''} ${a?'':'noart'}">${a}<div class="ctr v-lab">${lab}</div>
        <div class="ctr v-name" data-w="${money?1240:1180}"><span>${esc(g.n)}</span>${money?`<b>${esc(g.amt)}</b>`:''}</div><div class="ctr v-cap">${esc(g.cap)}</div>
-       ${!a?(money?spark(325,300)+spark(1372,330)+spark(286,610)+spark(1437,680):spark(430,250)+spark(1250,190)+spark(1290,340)):money?spark(430,300)+spark(1245,380)+spark(455,470)+spark(1215,540):spark(594,300)+spark(1173,195)+spark(1067,330)}</div>`;
+       ${!a||g.photo?(money?spark(325,300)+spark(1372,330)+spark(286,610)+spark(1437,680):spark(430,250)+spark(1250,190)+spark(1290,340)):money?spark(430,300)+spark(1245,380)+spark(455,470)+spark(1215,540):spark(594,300)+spark(1173,195)+spark(1067,330)}</div>`;
   r.hidden=false;fit(r);
   clearTimeout(revT);revT=setTimeout(hideReveal,2000)}
 function hideReveal(){clearTimeout(revT);$('reveal').hidden=true}
