@@ -971,9 +971,9 @@ $('rsLot').onclick=()=>{ask('추첨판 두 개를 새로 섞고 모두 다시 �
 
 /* ───── 음악 ───── */
 /* 기본 곡: index.html 옆 '음원' 폴더의 파일. 폴더를 함께 옮겨야 재생된다 */
-/* 앞의 두 곡은 원작자 허락을 받았고(2026-12-24), 루돌프 사슴코는 2026-12-25 사용자 지시로 넣었다. 공개 주소에서도 재생한다. 공개본에도 음원 폴더를 함께 올려야 한다 */
+/* 앞의 두 곡은 원작자 허락을 받았고(2026-12-24), 루돌프 사슴코는 2026-12-25 사용자 지시로 넣었다. 빨리 해야할 것 같은 노래(앞 20분)도 원작자 허락을 받아 같은 날 넣었다. 공개 주소에서도 재생한다. 공개본에도 음원 폴더를 함께 올려야 한다 */
 const MUSIC_OK=true, LOCKED=!MUSIC_OK&&location.hostname.endsWith("github.io");
-const bgm=$('bgm');let songs=['빠른 찬양 피아노 모음','160BPM 러닝 찬양 모음','루돌프 사슴코'].map(n=>({name:n,lock:LOCKED,url:encodeURI('음원/'+n+'.mp3')})),cur=-1;bgm.volume=.6;
+const bgm=$('bgm');let songs=['빠른 찬양 피아노 모음','160BPM 러닝 찬양 모음','루돌프 사슴코','빨리 해야할 것 같은 노래'].map(n=>({name:n,lock:LOCKED,url:encodeURI('음원/'+n+'.mp3')})),cur=-1;bgm.volume=.6;
 function drawSongs(){$('songsEmpty').hidden=songs.length>0;
   $('songs').innerHTML=songs.map((s,i)=>`<li><button data-i="${i}" class="${i===cur?'on':''}">${i===cur?'♪ ':''}${esc(s.name)}${s.lock?" (허락 대기)":""}</button></li>`).join('');
   $('mPlay').textContent=bgm.paused?'재생':'일시정지'}
