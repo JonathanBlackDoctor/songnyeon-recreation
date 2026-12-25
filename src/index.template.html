@@ -418,15 +418,17 @@ const QMODE={'이모지 퀴즈':'emoji','초성 퀴즈':'cho','성탄 초성퀴�
 /* 듣고 맞추는 유형의 노래: index.html 옆 '퀴즈음원' 폴더의 찬송1.mp3 … 문제 장면에서 P로 재생·멈춤, 장면을 넘기면 멈춘다.
    원작자 허락을 받은 다섯 곡이다(2026-12-24 사용자 확인). 공개본에는 퀴즈음원 폴더를 함께 올린다 */
 const QSND={'찬송 듣고 맞추기':i=>encodeURI('퀴즈음원/찬송'+(i+1)+'.mp3')};
+/* 장면에 snd를 적으면 그 장면에서도 같은 방식으로 재생한다(조별 루돌프 입장) */
 const qa=new Audio();qa.volume=.9;
 const qLabel=()=>qa.paused||qa.error?'노래 재생 (P)':'멈춤 (P)';
+const songBtns=sc=>sc.snd?`<button id="qPlay" onclick="quizSong()">${qLabel()}</button><button onclick="quizSong(true)">처음부터</button>`:'';
 function quizSong(restart){const sc=SCENES[S.scene];if(!sc.snd||lotOn())return false;
   if(!qa.src.endsWith(sc.snd))qa.src=sc.snd;
   if(restart)qa.currentTime=0;
   if(qa.paused||restart){bgm.pause();qa.play().catch(()=>{})}else qa.pause();
   return true}
 qa.onplay=qa.onpause=qa.onended=()=>{const b=$('qPlay');if(b)b.textContent=qLabel()};
-qa.onerror=()=>{toast('퀴즈 노래 파일을 찾을 수 없습니다 · index.html 옆 퀴즈음원 폴더를 확인하세요');qa.onpause()};
+qa.onerror=()=>{toast('노래 파일을 찾을 수 없습니다 · index.html 옆 음원·퀴즈음원 폴더를 확인하세요');qa.onpause()};
 /* 문제 문자열을 화면 조각으로 나눈다: 마지막 줄이 ①로 시작하면 보기, 초성 퀴즈의 둘째 줄은 힌트 */
 function quizScene(type,q,a,hint,art,i){const mode=QMODE[type]||'text';let lines=String(q).split('\n'),opts=null;
   if(lines.length>1&&lines[lines.length-1].startsWith('①'))opts=lines.pop().split('\u2003');
@@ -435,7 +437,7 @@ function quizScene(type,q,a,hint,art,i){const mode=QMODE[type]||'text';let lines
 const G1='트리 쌓기', G2='조별 퀴즈', G3='선물 배송 대작전';
 const PROGRAM = [
   {grp:'여는 순서', t:'opening', name:'표지'},
-  {t:'round', name:'조별 산타 입장', tag:'오프닝', title:'조별 산타 입장', sub:'박수로 맞아 주세요'},
+  {t:'round', name:'조별 루돌프 입장', tag:'오프닝', title:'조별 루돌프 입장', sub:'박수로 맞아 주세요', snd:encodeURI('음원/루돌프 사슴코.mp3')},
   {t:'rules', name:'조 이름과 구호 · 규칙', tag:'READY', title:'조 이름과 구호', art:'hat', lines:['조 이름을 하나 정해요', '함께 외칠 구호를 만들어요', '조장을 한 명 뽑아요']},
   {t:'timer', name:'조 이름과 구호 · 3분', tag:'READY', game:'조 이름과 구호', sec:180},
   {t:'round', name:'조 소개', tag:'조 소개', title:'구호 발표', sub:'1조부터 차례로'},
@@ -453,7 +455,7 @@ const PROGRAM = [
   ]),
 
   {grp:'3 선물 배송', t:'intro', name:'선물 배송 대작전', tag:'GAME 03', title:'크리스마스\n선물 배송 대작전', sub:'앞줄 vs 뒷줄', art:'balloons'},
-  {t:'rules', name:'선물 배송 · 규칙', tag:'GAME 03', title:G3, art:'giftbox', lines:['앉은 채로 풍선을 쳐서 넘겨요', '풍선을 손으로 잡지 않아요', '끝의 산타까지 먼저 보내면 승리']},
+  {t:'rules', name:'선물 배송 · 규칙', tag:'GAME 03', title:G3, art:'giftbox', lines:['앉은 채로 풍선을 쳐서 넘겨요', '풍선을 손으로 잡지 않아요', '끝의 루돌프까지 먼저 보내면 승리']},
   {t:'round', name:'1라운드 · 반품 배송', tag:'1라운드', game:G3, title:'반품 배송', sub:'풍선 1개 왕복'},
   {t:'round', name:'2라운드 · 크리스마스 대란', tag:'2라운드', game:G3, title:'크리스마스 대란', sub:'양 끝에서 1개씩'},
   {t:'round', name:'3라운드 · 주문 폭주', tag:'3라운드', game:G3, title:'주문 폭주', sub:'풍선 5개 먼저 보내기'},
@@ -569,7 +571,7 @@ function drawStage(){
         ${sc.lines?`<ol class="l-lines">${sc.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ol>`:''}</div>${a}`;
   }else if(sc.t==='round'){
     h=`${head}<div class="ctr r-title" data-w="1130">${SPARK}<span>${esc(sc.title)}</span>${SPARK}</div>
-       ${sc.sub?`<div class="ctr r-sub">${esc(sc.sub)}</div>`:''}`;
+       ${sc.sub?`<div class="ctr r-sub">${esc(sc.sub)}</div>`:''}${sc.snd?`<div class="act">${songBtns(sc)}</div>`:''}`;
   }else if(sc.t==='quiz'){
     if(shownA){
       const a=art(sc.art,'below');
@@ -583,7 +585,7 @@ function drawStage(){
         `<div class="ctr q-big ${sc.mode}" data-w="1240"><span>${esc(sc.q)}</span></div>`)+
         (sc.hint?`<div class="ctr q-hint" data-w="1300"><span>${esc(sc.hint)}</span></div>`:'')+spark(301,256)+spark(1409,530);
     }
-    h+=`<div class="act">${sc.snd?`<button id="qPlay" onclick="quizSong()">${qLabel()}</button><button onclick="quizSong(true)">처음부터</button>`:''}<button class="go" onclick="toggleAnswer()">정답 ${shownA?'가리기':'공개'} (Enter)</button></div>`;
+    h+=`<div class="act">${songBtns(sc)}<button class="go" onclick="toggleAnswer()">정답 ${shownA?'가리기':'공개'} (Enter)</button></div>`;
   }else if(sc.t==='timer'){
     h=`${head}<div class="timer" id="timer"><div class="num"></div></div>
        <div class="act"><button class="go" id="tGo" onclick="toggleT()">시작</button><button onclick="resetT()">처음으로</button></div>`;
@@ -751,9 +753,9 @@ $('rsLot').onclick=()=>{ask('추첨판 세 개를 새로 섞고 모두 다시 �
 
 /* ───── 음악 ───── */
 /* 기본 곡: index.html 옆 '음원' 폴더의 파일. 폴더를 함께 옮겨야 재생된다 */
-/* 원작자 허락을 받아(2026-12-24) 공개 주소에서도 기본 곡을 재생한다. 공개본에도 음원 폴더를 함께 올려야 한다 */
+/* 앞의 두 곡은 원작자 허락을 받았고(2026-12-24), 루돌프 사슴코는 2026-12-25 사용자 지시로 넣었다. 공개 주소에서도 재생한다. 공개본에도 음원 폴더를 함께 올려야 한다 */
 const MUSIC_OK=true, LOCKED=!MUSIC_OK&&location.hostname.endsWith("github.io");
-const bgm=$('bgm');let songs=['빠른 찬양 피아노 모음','160BPM 러닝 찬양 모음'].map(n=>({name:n,lock:LOCKED,url:encodeURI('음원/'+n+'.mp3')})),cur=-1;bgm.volume=.6;
+const bgm=$('bgm');let songs=['빠른 찬양 피아노 모음','160BPM 러닝 찬양 모음','루돌프 사슴코'].map(n=>({name:n,lock:LOCKED,url:encodeURI('음원/'+n+'.mp3')})),cur=-1;bgm.volume=.6;
 function drawSongs(){$('songsEmpty').hidden=songs.length>0;
   $('songs').innerHTML=songs.map((s,i)=>`<li><button data-i="${i}" class="${i===cur?'on':''}">${i===cur?'♪ ':''}${esc(s.name)}${s.lock?" (허락 대기)":""}</button></li>`).join('');
   $('mPlay').textContent=bgm.paused?'재생':'일시정지'}
@@ -772,7 +774,7 @@ $('mSeek').onchange=e=>{bgm.currentTime=+e.target.value;seeking=false;drawSeek()
 $('mVol').onchange=e=>e.target.blur();
 bgm.ontimeupdate=bgm.onloadedmetadata=bgm.onemptied=drawSeek;
 bgm.onerror=()=>{toast('음원 파일을 찾을 수 없습니다 · index.html 옆 음원 폴더를 확인하세요');drawSongs()};
-bgm.onended=()=>play(cur+1);bgm.onplay=bgm.onpause=drawSongs;
+bgm.onended=()=>play(cur+1);bgm.onpause=drawSongs;bgm.onplay=()=>{qa.pause();drawSongs()};
 
 /* ───── 단축키 ───── */
 const KO={'ㅎ':'g','ㅡ':'m','ㅐ':'o','ㅔ':'p','ㅋ':'z','ㄴ':'s'};
@@ -786,7 +788,7 @@ document.addEventListener('keydown',e=>{
   if(k==='g'){openLot(!lotOn());return}
   if(k==='m'){toggleSide('music');return}
   if(k==='o'||k==='?'){toggleSide('menu');return}
-  if(k==='p'){if(!quizSong())playPause();return}   // 듣고 맞추는 문제에서는 그 문제의 노래, 그 밖에는 배경 음악
+  if(k==='p'){if(!quizSong())playPause();return}   // 듣고 맞추는 문제와 조별 루돌프 입장에서는 그 장면의 노래, 그 밖에는 배경 음악
   if(lotOn()){   // 추첨판: ←→ 등급, 1~8 뽑는 조, Tab 다음 조
     if(k==='ArrowRight'||k==='PageDown')setLot(S.lot+1);else if(k==='ArrowLeft'||k==='PageUp')setLot(S.lot-1);
     else if(k>='1'&&k<='8'){S.pick=S.pick===+k-1?-1:+k-1;save();drawLot()}
