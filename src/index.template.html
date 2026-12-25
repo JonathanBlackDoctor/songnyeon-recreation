@@ -373,8 +373,8 @@ body.cover.sideon #oBottom{display:none}
     <span><kbd>S</kbd> 점수 주기 창</span>
     <span><kbd>Ctrl</kbd>+<kbd>Z</kbd> 점수·추첨 되돌리기</span>
     <span><kbd>G</kbd> 본판 · <kbd>B</kbd> 보너스판 열기·닫기, 추첨판에서 <kbd>←</kbd> <kbd>→</kbd> 판 바꾸기</span>
-    <span>추첨판에서 <kbd>1</kbd>~<kbd>8</kbd> 뽑는 조, <kbd>Tab</kbd> 다음 조(1등부터), <kbd>−</kbd> <kbd>=</kbd> 조 인원</span>
-    <span>칸을 눌러 고르고 <kbd>Enter</kbd>로 한꺼번에 열기 (본판은 그 번호부터 조 인원만큼, <kbd>Shift</kbd>+누르기는 한 칸씩)</span>
+    <span>추첨판에서 <kbd>1</kbd>~<kbd>9</kbd> 본판에서 한 번에 열 칸 수(<kbd>0</kbd>은 10칸), <kbd>−</kbd> <kbd>=</kbd> 한 칸씩 조절</span>
+    <span>칸을 눌러 고르고 <kbd>Enter</kbd>로 한꺼번에 열기 (본판은 그 번호부터 정한 칸 수만큼, <kbd>Shift</kbd>+누르기는 한 칸씩)</span>
     <span><kbd>M</kbd> 음악 · <kbd>P</kbd> 배경 음악 재생·정지 (루돌프 입장·찬송 문제는 그 노래)</span>
     <span><kbd>O</kbd> 이 창 · <kbd>F11</kbd> 전체 화면 · <kbd>Esc</kbd> 닫기</span>
   </p>
@@ -580,7 +580,7 @@ if(!S.lots||S.lotSig!==LOTSIG){S.lots=newLots();S.lotSig=LOTSIG;S.lot=0;S.last=n
 if(!Array.isArray(S.sizes)||S.sizes.length!==S.teams.length)S.sizes=S.teams.map(()=>9);   // 조별 인원
 if(!S.size0)S.size0=9;S.lot=Math.max(0,Math.min(LOTS.length-1,S.lot|0));
 delete S.cards;
-if(!(S.pick>=0&&S.pick<S.teams.length))S.pick=-1;   // 지금 번호를 부르는 조(없으면 -1)
+S.pick=-1;   // 추첨 화면에는 몇 조인지 띄우지 않는다(2026-12-25 사용자 지시)
 S.scene=Math.max(0,Math.min(SCENES.length-1,S.scene|0));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 save();   // 처음 섞은 추첨판을 바로 저장해 새로고침해도 그대로 둔다
@@ -768,14 +768,12 @@ const hot=g=>!!g.photo||g.won>=10000;                      // 금테를 두르�
 const teamName=i=>S.teams[i]?S.teams[i].name:'';
 const order=()=>ranked().map(t=>t.i);                      // 뽑는 순서: 1등 → 8등
 const isBonus=()=>S.lot===BONUS;
-const size=()=>S.pick>=0?S.sizes[S.pick]:S.size0;          // 지금 조의 인원 = 한 번에 고르는 칸 수
+const size=()=>S.size0;                                    // 본판에서 한 번에 고르는 칸 수
 const pickSel=new Set();                                   // 고른 칸(아직 안 연 것). 고른 순서대로 1번, 2번…
 function selectRun(i){const cs=cards();pickSel.clear();for(let k=0;k<cs.length&&pickSel.size<size();k++){const j=(i+k)%cs.length;if(!cs[j].open)pickSel.add(j)}}
-function setSize(d){const n=Math.max(1,Math.min(15,size()+d));if(S.pick>=0)S.sizes[S.pick]=n;else S.size0=n;
-  if(!isBonus()&&pickSel.size)selectRun([...pickSel][0]);save();drawLot();toast((teamName(S.pick)||'한 조')+' '+n+'명')}
-function nextPick(d){const o=order(),k=o.indexOf(S.pick),t=o[Math.max(0,Math.min(o.length-1,k<0?0:k+d))];
-  S.pick=t;pickSel.clear();hideReveal();hideBatch();save();drawLot()}
-const lotInfo=()=>{const c=cards();return LOTS[S.lot][0]+' · 남은 '+c.filter(x=>!x.open).length+' / '+c.length+(isBonus()?'':' · '+size()+'명')};
+function setSize(n){n=Math.max(1,Math.min(15,n));S.size0=n;
+  if(!isBonus()&&pickSel.size)selectRun([...pickSel][0]);save();drawLot();toast('한 번에 '+n+'칸')}
+const lotInfo=()=>{const c=cards();return LOTS[S.lot][0]+' · 남은 '+c.filter(x=>!x.open).length+' / '+c.length+(isBonus()?'':' · 한 번에 '+size()+'칸')};
 function drawLot(){
   const cs=cards(),n=cs.length,bonus=isBonus(),cols=bonus?9:13,rows=Math.ceil(n/cols),rh=Math.min(186,558/rows),d=Math.min(134,rh*.84,1356/cols*.86),st=$('lotStage');
   document.body.classList.remove('lt-normal','lt-silver','lt-gold');document.body.classList.add('lt-silver');
@@ -784,18 +782,17 @@ function drawLot(){
      <div class="sboard" style="--cols:${cols};--rh:calc(${rh}*var(--u));--d:calc(${d}*var(--u))">${cs.map((c,i)=>`<button class="lot-o ${c.open?'open':''} ${pickSel.has(i)?'sel':''}" data-i="${i}" aria-label="${i+1}번">${BOW}${i+1}</button>`).join('')}</div>`+
      (sl.length?`<div class="act lotgo"><button class="go" onclick="openSel()">고른 ${sl.length}칸 열기 (Enter)</button><button onclick="pickSel.clear();drawLot()">고르기 취소 (Esc)</button></div>`:'');
   fit(st);drawSide();
-  const tn=teamName(S.pick);
   const msg=sl.length?(bonus?sl.map(i=>i+1).join(' · ')+'번, 열어 볼까요?':(sl[0]+1)+'번부터 '+sl.length+'칸, 열어 볼까요?'):bonus?'보너스 번호를 불러 주세요':'시작 번호를 불러 주세요';
-  $('prompt').innerHTML=(tn?`<b>${esc(tn)}</b>`:'')+`<span>${msg}</span>`;
+  $('prompt').innerHTML=`<span>${msg}</span>`;
   $('pos').textContent=lotInfo();
-  $('lotTabs').innerHTML=LOTS.map(([nm,rk],k)=>`<button data-l="${k}" class="${k===S.lot?'on':''}" title="${rk}">${nm}</button>`).join('');
+  $('lotTabs').innerHTML=LOTS.map(([nm,rk],k)=>`<button data-l="${k}" class="${k===S.lot?'on':''}" title="${rk}">${nm}</button>`).join('')+(bonus?'':`<button data-s="-1" title="한 칸 줄이기 (−)">−</button><b style="padding:0 .25em">${size()}칸</b><button data-s="1" title="한 칸 늘리기 (=)">+</button>`);
 }
 function setLot(k){pickSel.clear();hideReveal();hideBatch();S.lot=Math.max(0,Math.min(LOTS.length-1,k));save();drawLot()}
-$('lotTabs').onclick=e=>{const b=e.target.closest('[data-l]');if(b){setLot(+b.dataset.l);b.blur()}};
+$('lotTabs').onclick=e=>{const b=e.target.closest('[data-l]'),s=e.target.closest('[data-s]');if(b){setLot(+b.dataset.l);b.blur()}else if(s)setSize(size()+ +s.dataset.s)};
 function openLot(on,l){document.body.classList.toggle('lottery',on);closePop();hideReveal();hideBatch();pickSel.clear();$('lottery').hidden=!on;
   if(on){if(l!=null)S.lot=l;closeSide();sel.clear();drawTeams();document.body.classList.remove('cover');save();drawLot()}
   else{document.body.classList.remove('lt-normal','lt-silver','lt-gold');drawStage()}}
-/* 칸 누르기: 본판은 그 번호부터 조 인원만큼, Shift를 누르거나 보너스판이면 한 칸씩 고른다. 이미 연 칸은 결과를 다시 본다 */
+/* 칸 누르기: 본판은 그 번호부터 정한 칸 수만큼, Shift를 누르거나 보너스판이면 한 칸씩 고른다. 이미 연 칸은 결과를 다시 본다 */
 $('lotStage').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i,c=cards()[i];
   if(c.open){c.b?showBatch(S.lot,c.b):showReveal(S.lot,i);return}
   if(!isBonus()&&!e.shiftKey)selectRun(i);else pickSel.has(i)?pickSel.delete(i):pickSel.add(i);
@@ -820,9 +817,9 @@ let batT;
 function showBatch(l,b,anim){const all=S.lots[l].map((c,i)=>({c,i})).filter(x=>x.c.open&&x.c.b===b).sort((x,y)=>x.c.seat-y.c.seat),n=all.length;
   if(!n)return;if(n===1){showReveal(l,all[0].i);return}
   const bonus=l===BONUS,rows=n<=5?1:n<=12?2:3,cols=Math.ceil(n/rows),gap=20,cw=Math.min(310,(1540-gap*(cols-1))/cols),ch=Math.min((745-gap*(rows-1))/rows,cw*1.32);
-  const tn=teamName(all[0].c.team),el=$('batch');let big=false;
+  const el=$('batch');let big=false;
   el.innerHTML=`<div class="brand">대경누가회 송년의 밤</div>
-    <div class="rvstage"><h1 class="ctr b-title">${tn?`<em>${esc(tn)}</em>`:''}<span>${bonus?'보너스 선물':'선물 공개'}</span></h1>${spark(250,100)}${spark(1422,100)}
+    <div class="rvstage"><h1 class="ctr b-title"><span>${bonus?'보너스 선물':'선물 공개'}</span></h1>${spark(250,100)}${spark(1422,100)}
     <div class="b-grid" style="--cw:${cw};--ch:${ch};--gap:${gap}">${all.map(({c,i},k)=>{const g=gift(c.g),no=bonus?i+1:c.seat;if(g.won>=20000)big=true;
       const body=g.blank?`<span class="bc-big">꽝</span><span class="bc-cap">${esc(g.cap)}</span>`
         :g.amt?`<span class="bc-nm">상품권</span><span class="bc-big">${esc(g.amt)}</span>`
@@ -835,7 +832,7 @@ $('batch').onclick=e=>{const b=e.target.closest('.bc');if(b)showReveal(+$('batch
 /* 선물 하나를 크게. 누르거나 아무 키나 누를 때까지 그대로 둔다 */
 let revT;
 function showReveal(l,i){const r=$('reveal'),c=S.lots[l][i],g=gift(c.g),money=!!g.amt,a=g.photo?`<div class="v-photo"><img alt="" draggable="false" src="data:image/jpeg;base64,${g.photo}"></div>`:art(g.art,'v-art');
-  const lab=(l===BONUS?['보너스',teamName(c.team),(i+1)+'번']:[teamName(c.team),c.seat?c.seat+'번':(i+1)+'번 칸']).filter(Boolean).map(esc).join(' · ');
+  const lab=l===BONUS?'보너스 · '+(i+1)+'번':c.seat&&S.lots[l].filter(x=>x.open&&x.b===c.b).length>1?c.seat+'번':(i+1)+'번 칸';
   r.innerHTML=(money?`<img class="orn rbow" alt="" src="${BOW_TOP}"><img class="orn cv-bottom" alt="" src="${$('oBottom').src}">`
       :`<img class="orn ribbon" alt="" src="${$('oRibbon').src}"><img class="orn sprig" alt="" src="${$('oSprig').src}">`)+
     `<div class="brand">대경누가회 송년의 밤</div>
@@ -857,7 +854,7 @@ $('bMenu').onclick=e=>{toggleSide('menu');e.stopPropagation()};
 $('bMusic').onclick=e=>{toggleSide('music');e.stopPropagation()};
 $('bUndo').onclick=undo;
 $('bGift').onclick=()=>openLot(!lotOn());
-$('bPrev').onclick=()=>lotOn()?nextPick(-1):go(S.scene-1);$('bNext').onclick=()=>lotOn()?nextPick(1):go(S.scene+1);
+$('bPrev').onclick=()=>lotOn()?setLot(S.lot-1):go(S.scene-1);$('bNext').onclick=()=>lotOn()?setLot(S.lot+1):go(S.scene+1);
 $('menu').onclick=$('music').onclick=e=>e.stopPropagation();
 document.addEventListener('click',()=>{closePop();closeSide()});
 $('rsScore').onclick=()=>{ask('모든 조의 점수를 0으로 되돌릴까요?',()=>{const prev=S.teams.map(t=>t.score),pr=S.rank;S.teams.forEach(t=>t.score=0);S.rank=0;did('점수 초기화',()=>{S.teams.forEach((t,i)=>t.score=prev[i]);S.rank=pr});save();drawTeams();drawStage()})};
@@ -899,7 +896,7 @@ document.addEventListener('keydown',e=>{
   let k=e.key.length===1?e.key.toLowerCase():e.key;k=KO[k]||k;
   if(e.ctrlKey&&k==='z'){e.preventDefault();undo();return}
   if(!$('reveal').hidden){hideReveal();e.preventDefault();return}
-  if(!$('batch').hidden){e.preventDefault();if(k==='Tab'){hideBatch();nextPick(e.shiftKey?-1:1)}else if(k==='Enter'||k==='Escape'||k===' ')hideBatch();return}
+  if(!$('batch').hidden){e.preventDefault();if(k==='Tab'||k==='Enter'||k==='Escape'||k===' ')hideBatch();return}
   if(k==='Escape'){if(popI>=0)closePop();else if(!$('menu').hidden||!$('music').hidden)closeSide();else if(sel.size){sel.clear();drawTeams()}else if(lotOn()&&pickSel.size){pickSel.clear();drawLot()}else if(lotOn())openLot(false);return}
   if(e.altKey||e.metaKey||(e.ctrlKey&&k!=='ArrowUp'&&k!=='ArrowDown'))return;
   if(k==='g'||k==='b'){const l=k==='b'?BONUS:0;lotOn()&&S.lot===l?openLot(false):openLot(true,l);return}
@@ -907,10 +904,10 @@ document.addEventListener('keydown',e=>{
   if(k==='o'||k==='?'){toggleSide('menu');return}
   if(lotOn()){   // 추첨판: ←→ 등급, 1~8 뽑는 조, Tab 다음 조
     if(k==='ArrowRight'||k==='PageDown')setLot(S.lot+1);else if(k==='ArrowLeft'||k==='PageUp')setLot(S.lot-1);
-    else if(k>='1'&&k<='8'){S.pick=S.pick===+k-1?-1:+k-1;if(!isBonus()&&pickSel.size)selectRun([...pickSel][0]);save();drawLot()}
+    else if(k>='0'&&k<='9'){if(!isBonus())setSize(+k||10)}
     else if(k==='Enter'){e.preventDefault();openSel()}
-    else if(k==='-'||k==='_')setSize(-1);else if(k==='='||k==='+')setSize(1);
-    else if(k==='Tab'){e.preventDefault();nextPick(e.shiftKey?-1:1)}
+    else if(k==='-'||k==='_')setSize(size()-1);else if(k==='='||k==='+')setSize(size()+1);
+    else if(k==='Tab')e.preventDefault();
     return}
   if(k>='1'&&k<='8'){const i=+k-1;sel.has(i)?sel.delete(i):sel.add(i);drawTeams();return}
   const gi=['0','[',']'].indexOf(k);if(gi>=0){const m=GROUPS[gi][1],on=same(m,[...sel].sort());sel.clear();if(!on)m.forEach(i=>sel.add(i));drawTeams();return}
