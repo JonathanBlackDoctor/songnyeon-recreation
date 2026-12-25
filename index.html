@@ -326,7 +326,7 @@ body.cover.sideon #oBottom{display:none}
     <span><kbd>Ctrl</kbd>+<kbd>Z</kbd> 점수·추첨 되돌리기</span>
     <span><kbd>G</kbd> 선물 추첨 열기·닫기, 추첨판에서 <kbd>←</kbd> <kbd>→</kbd> 등급 바꾸기</span>
     <span>추첨판에서 <kbd>1</kbd>~<kbd>8</kbd> 뽑는 조 지정, <kbd>Tab</kbd> 다음 조(8등부터)</span>
-    <span><kbd>M</kbd> 음악 · <kbd>P</kbd> 재생·정지 (찬송 문제는 그 곡)</span>
+    <span><kbd>M</kbd> 음악 · <kbd>P</kbd> 배경 음악 재생·정지 (루돌프 입장·찬송 문제는 그 노래)</span>
     <span><kbd>O</kbd> 이 창 · <kbd>F11</kbd> 전체 화면 · <kbd>Esc</kbd> 닫기</span>
   </p>
   <h3>초기화</h3>
@@ -791,7 +791,7 @@ function drawSongs(){$('songsEmpty').hidden=songs.length>0;
   $('songs').innerHTML=songs.map((s,i)=>`<li><button data-i="${i}" class="${i===cur?'on':''}">${i===cur?'♪ ':''}${esc(s.name)}${s.lock?" (허락 대기)":""}</button></li>`).join('');
   $('mPlay').textContent=bgm.paused?'재생':'일시정지'}
 function play(i){if(!songs.length){toast('곡이 없습니다 · M을 눌러 불러오세요');return}i=(i+songs.length)%songs.length;if(songs[i].lock){const j=songs.findIndex(s=>!s.lock);if(j<0){toast("원작자 허락 후 재생할 수 있습니다 · 곡 불러오기로 직접 넣을 수 있습니다");return}i=j}cur=i;bgm.src=songs[cur].url;bgm.play().catch(()=>{});drawSongs()}
-function playPause(){if(cur<0)return play(0);bgm.paused?bgm.play():bgm.pause()}
+function playPause(){if(cur<0||bgm.error)return play(Math.max(cur,0));bgm.paused?bgm.play():bgm.pause()}
 $('mFile').onchange=e=>{[...e.target.files].forEach(f=>songs.push({name:f.name.replace(/\.[^.]+$/,''),url:URL.createObjectURL(f)}));drawSongs()};
 $('songs').onclick=e=>{const b=e.target.closest('button');if(b)play(+b.dataset.i)};
 $('mPlay').onclick=playPause;
@@ -808,9 +808,12 @@ bgm.onerror=()=>{toast('음원 파일을 찾을 수 없습니다 · index.html �
 bgm.onended=()=>play(cur+1);bgm.onpause=drawSongs;bgm.onplay=()=>{qa.pause();drawSongs()};
 
 /* ───── 단축키 ───── */
-const KO={'ㅎ':'g','ㅡ':'m','ㅐ':'o','ㅔ':'p','ㅋ':'z','ㄴ':'s'};
+const KO={'ㅎ':'g','ㅡ':'m','ㅐ':'o','ㅋ':'z','ㄴ':'s'};
 document.addEventListener('keydown',e=>{
-  if(e.target.matches('input')){if(e.key==='Escape'||e.key==='Enter')closePop();return}
+  const isP=(e.code==='KeyP'||e.key.toLowerCase()==='p'||e.key==='ㅔ')&&!e.ctrlKey&&!e.altKey&&!e.metaKey;
+  if(e.target.matches('input')&&!(isP&&e.target.type==='range')){if(e.key==='Escape'||e.key==='Enter')closePop();return}
+  /* P: 듣고 맞추는 문제와 조별 루돌프 입장에서는 그 장면의 노래, 그 밖(추첨판·선물 공개 포함)에는 배경 음악. 길게 눌러도 한 번만 */
+  if(isP){e.preventDefault();if(!e.repeat&&!quizSong())playPause();return}
   let k=e.key.length===1?e.key.toLowerCase():e.key;k=KO[k]||k;
   if(e.ctrlKey&&k==='z'){e.preventDefault();undo();return}
   if(!$('reveal').hidden){hideReveal();e.preventDefault();return}
@@ -819,7 +822,6 @@ document.addEventListener('keydown',e=>{
   if(k==='g'){openLot(!lotOn());return}
   if(k==='m'){toggleSide('music');return}
   if(k==='o'||k==='?'){toggleSide('menu');return}
-  if(k==='p'){if(!quizSong())playPause();return}   // 듣고 맞추는 문제와 조별 루돌프 입장에서는 그 장면의 노래, 그 밖에는 배경 음악
   if(lotOn()){   // 추첨판: ←→ 등급, 1~8 뽑는 조, Tab 다음 조
     if(k==='ArrowRight'||k==='PageDown')setLot(S.lot+1);else if(k==='ArrowLeft'||k==='PageUp')setLot(S.lot-1);
     else if(k>='1'&&k<='8'){S.pick=S.pick===+k-1?-1:+k-1;save();drawLot()}
