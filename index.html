@@ -195,6 +195,9 @@ body.lt-normal .sprig{transform:translate(calc(-2*var(--u)),calc(88*var(--u))) s
 .v-cap{top:calc(806*var(--u));font:700 calc(58*var(--u))/1 var(--serif);color:var(--red);letter-spacing:.05em}
 .v-photo{left:0;right:0;top:calc(136*var(--u));height:calc(476*var(--u));display:flex;justify-content:center;align-items:center}
 .v-photo img{height:calc(464*var(--u));max-width:calc(900*var(--u));object-fit:contain;box-sizing:border-box;border:calc(10*var(--u)) solid #fff;border-radius:calc(6*var(--u));box-shadow:0 calc(5*var(--u)) calc(22*var(--u)) rgba(60,40,20,.28);transform:rotate(-1.2deg)}
+.v-plus{top:calc(790*var(--u));font:900 calc(74*var(--u))/1 var(--serif)}
+.v-plus span{background:var(--red);color:#fff;padding:calc(20*var(--u)) calc(38*var(--u)) calc(24*var(--u));border-radius:calc(16*var(--u))}
+.rvstage.photo .v-plus{left:calc(1180*var(--u));right:calc(130*var(--u));top:calc(490*var(--u))}
 .rvstage.photo .v-lab{top:calc(86*var(--u));font-size:calc(52*var(--u))}
 .rvstage.photo .v-name{top:calc(706*var(--u));font-size:calc(150*var(--u))}
 .rvstage.photo .v-cap{top:calc(838*var(--u));font-size:calc(54*var(--u))}
@@ -472,10 +475,11 @@ const PROGRAM = [
 const SCENES=PROGRAM;
 /* 등급별 선물. [이름, 등수, 선물 목록] 추첨은 일반부터 골드 순으로 한다.
    수량을 바꾸면 저장된 추첨판은 버리고 새로 섞는다 */
+/* 이름 뒤의 ' + 키캡', ' + USB'는 함께 주는 덤. 공개 화면에 빨간 표시로 나온다 */
 const LOTS = [
-  ['일반','6~8등',[['상품권 2만 원',1],['상품권 1만 원',1],['상품권 5천 원',8],['보조배터리',2],['믹서트럭',1],['매운고추참치',1],['볶음김치',1],['쿠크다스',1],['때타월',1],['장갑 때타월',1],['수정테이프',1],['키캡',9]]],
-  ['실버','3~5등',[['상품권 2만 원',1],['상품권 1만 원',3],['상품권 5천 원',9],['보조배터리',2],['양궁놀이',1],['큐브',1],['운석발굴 키트',1],['발가락 양말',2],['밥도둑 양념 깻잎',1],['어묵 티백',1],['맛소금',1],['USB',4]]],
-  ['골드','1~2등',[['상품권 3만 원',1],['상품권 2만 원',1],['상품권 1만 원',4],['상품권 5천 원',5],['보조배터리',2],['포르쉐 911',1],['별나라 펫키우기',1],['수박 슬랑이',1],['매직 요술봉',1],['브레프 변기세정제',1]]],
+  ['일반','6~8등',[['상품권 2만 원',1],['상품권 1만 원',1],['상품권 5천 원 + 키캡',8],['보조배터리',2],['믹서트럭 + 키캡',1],['매운고추참치 + 키캡',1],['볶음김치 + 키캡',1],['쿠크다스 + 키캡',1],['때타월 + 키캡',1],['장갑 때타월 + 키캡',1],['수정테이프 + 키캡',1],['키캡',9]]],
+  ['실버','3~5등',[['상품권 2만 원',1],['상품권 1만 원',3],['상품권 5천 원 + USB',9],['보조배터리',2],['양궁놀이 + USB',1],['큐브 + USB',1],['운석발굴 키트 + USB',1],['발가락 양말 + USB',2],['밥도둑 양념 깻잎 + USB',1],['어묵 티백 + USB',1],['맛소금 + USB',1],['USB',4]]],
+  ['골드','1~2등',[['상품권 3만 원',1],['상품권 2만 원',1],['상품권 1만 원',4],['상품권 5천 원 + USB',4],['상품권 5천 원 + 키캡',1],['보조배터리',2],['포르쉐 911 + 키캡',1],['별나라 펫키우기 + 키캡',1],['수박 슬랑이 + 키캡',1],['매직 요술봉 + 키캡',1],['브레프 변기세정제 + 키캡',1]]],
 ];
 /* 판 모양은 LOTS의 순서를 따른다: 줄 그은 번호판, 둥근 번호, 리본 카드 */
 const LOTSTYLE=['normal','silver','gold'];
@@ -701,9 +705,9 @@ $('bScore').onclick=e=>{popI===8?closePop():openBulk();e.stopPropagation()};
 /* ───── 선물 추첨 ─────
    판 모양은 시안을 따른다. 일반은 줄 그은 번호판, 실버는 리본 달린 둥근 장식, 골드는 리본 카드. */
 /* '상품권 3만 원' → 이름 '상품권', 금액 '30,000원' */
-function gift(g){const m=/^상품권\s*(.+)$/.exec(g);if(!m)return{n:g,amt:'',cap:PHOTO[g]?PHOTO[g][0]:CAPS[g]||'',art:GART[g]||'',photo:PHOTO[g]&&PHOTO[g][1]};
+function gift(full){const [g,plus='']=full.split(' + ');const m=/^상품권\s*(.+)$/.exec(g);if(!m)return{n:g,amt:'',cap:PHOTO[g]?PHOTO[g][0]:CAPS[g]||'',art:GART[g]||'',photo:PHOTO[g]&&PHOTO[g][1],plus};
   const man=/(\d+)\s*만/.exec(m[1]),chon=/(\d+)\s*천/.exec(m[1]),won=(man?man[1]*10000:0)+(chon?chon[1]*1000:0);
-  return{n:'상품권',amt:won?won.toLocaleString('en-US')+'원':m[1],cap:'축하합니다!',art:S.lot===2?'envGreen':'envRed'}}
+  return{n:'상품권',amt:won?won.toLocaleString('en-US')+'원':m[1],cap:'축하합니다!',art:S.lot===2?'envGreen':'envRed',plus}}
 const teamName=i=>S.teams[i]?S.teams[i].name:'';
 const order=()=>ranked().map(t=>t.i).reverse();           // 뽑는 순서: 8등 → 1등
 const lotOfPos=p=>p<=1?2:p<=4?1:0;                         // 순위 자리(0이 1등) → 등급 판
@@ -754,7 +758,7 @@ function showReveal(i){const r=$('reveal'),c=cards()[i],g=gift(c.g),money=!!g.am
       :`<img class="orn ribbon" alt="" src="${$('oRibbon').src}"><img class="orn sprig" alt="" src="${$('oSprig').src}">`)+
     `<div class="brand">대경누가회 송년의 밤</div>
      <div class="rvstage ${money?'money':''} ${g.photo?'photo':''} ${a?'':'noart'}">${a}<div class="ctr v-lab">${lab}</div>
-       <div class="ctr v-name" data-w="${money?1240:1180}"><span>${esc(g.n)}</span>${money?`<b>${esc(g.amt)}</b>`:''}</div><div class="ctr v-cap">${esc(g.cap)}</div>
+       <div class="ctr v-name" data-w="${money?1240:1180}"><span>${esc(g.n)}</span>${money?`<b>${esc(g.amt)}</b>`:''}</div><div class="ctr v-cap">${esc(g.cap)}</div>${g.plus?`<div class="ctr v-plus"><span>+ ${esc(g.plus)}</span></div>`:''}
        ${!a||g.photo?(money?spark(325,300)+spark(1372,330)+spark(286,610)+spark(1437,680):spark(430,250)+spark(1250,190)+spark(1290,340)):money?spark(430,300)+spark(1245,380)+spark(455,470)+spark(1215,540):spark(594,300)+spark(1173,195)+spark(1067,330)}</div>`;
   r.hidden=false;fit(r);
   clearTimeout(revT);revT=setTimeout(hideReveal,2000)}
