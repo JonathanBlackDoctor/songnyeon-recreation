@@ -186,6 +186,11 @@ body.lt-normal .sprig{transform:translate(calc(-2*var(--u)),calc(88*var(--u))) s
 .lot-o.sel .bow{opacity:0}
 body.controls .lot-o.sel:hover{color:var(--paper)}
 .act.lotgo{bottom:auto;top:calc(176*var(--u))}
+/* 본판 왼쪽 위의 작은 칸 수 버튼: 마우스로 한 번에 열 칸 수를 바꾼다 */
+.stepper{left:calc(158*var(--u));top:calc(160*var(--u));display:flex;align-items:center;gap:calc(4*var(--u));font:700 calc(27*var(--u))/1 var(--sans);color:var(--ink);opacity:.8}
+.stepper button{width:calc(46*var(--u));height:calc(46*var(--u));border-radius:50%;border:calc(2*var(--u)) solid #143c2c55;background:none;color:inherit;font:inherit;display:grid;place-items:center;padding:0 0 calc(3*var(--u))}
+.stepper button:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.stepper b{min-width:calc(74*var(--u));text-align:center;letter-spacing:-.02em}
 /* 조 단위 공개: 덮인 카드가 깔린 뒤 차례로 뒤집힌다. 카드를 누르면 그 선물만 크게 본다 */
 #batch{position:fixed;inset:0;z-index:38;background:var(--paper);animation:rvbg .22s;cursor:pointer}
 #batch::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background:var(--grain)}
@@ -780,6 +785,7 @@ function drawLot(){
   const sl=[...pickSel];
   st.innerHTML=`<h1 class="ctr lt ${bonus?'b':''}"><em>${bonus?'보너스':'모두의'}</em><span>선물 뽑기</span></h1>
      <div class="sboard" style="--cols:${cols};--rh:calc(${rh}*var(--u));--d:calc(${d}*var(--u))">${cs.map((c,i)=>`<button class="lot-o ${c.open?'open':''} ${pickSel.has(i)?'sel':''}" data-i="${i}" aria-label="${i+1}번">${BOW}${i+1}</button>`).join('')}</div>`+
+     (bonus?'':`<div class="stepper"><button data-s="-1" aria-label="한 칸 줄이기">−</button><b>${size()}칸</b><button data-s="1" aria-label="한 칸 늘리기">+</button></div>`)+
      (sl.length?`<div class="act lotgo"><button class="go" onclick="openSel()">고른 ${sl.length}칸 열기 (Enter)</button><button onclick="pickSel.clear();drawLot()">고르기 취소 (Esc)</button></div>`:'');
   fit(st);drawSide();
   const msg=sl.length?(bonus?sl.map(i=>i+1).join(' · ')+'번, 열어 볼까요?':(sl[0]+1)+'번부터 '+sl.length+'칸, 열어 볼까요?'):bonus?'보너스 번호를 불러 주세요':'시작 번호를 불러 주세요';
@@ -793,7 +799,8 @@ function openLot(on,l){document.body.classList.toggle('lottery',on);closePop();h
   if(on){if(l!=null)S.lot=l;closeSide();sel.clear();drawTeams();document.body.classList.remove('cover');save();drawLot()}
   else{document.body.classList.remove('lt-normal','lt-silver','lt-gold');drawStage()}}
 /* 칸 누르기: 본판은 그 번호부터 정한 칸 수만큼, Shift를 누르거나 보너스판이면 한 칸씩 고른다. 이미 연 칸은 결과를 다시 본다 */
-$('lotStage').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i,c=cards()[i];
+$('lotStage').onclick=e=>{const s=e.target.closest('[data-s]');if(s){setSize(size()+ +s.dataset.s);return}
+  const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i,c=cards()[i];
   if(c.open){c.b?showBatch(S.lot,c.b):showReveal(S.lot,i);return}
   if(!isBonus()&&!e.shiftKey)selectRun(i);else pickSel.has(i)?pickSel.delete(i):pickSel.add(i);
   drawLot()};
